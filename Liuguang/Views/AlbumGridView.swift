@@ -137,7 +137,7 @@ private struct AlbumCard: View {
                 .foregroundStyle(.tertiary)
         }
         .task(id: album.id) {
-            guard let asset = photoLibrary.coverAsset(for: album) else { return }
+            guard let asset = await photoLibrary.coverAsset(for: album) else { return }
             cover = await photoLibrary.image(
                 for: asset,
                 targetSize: CGSize(width: 420, height: 420),

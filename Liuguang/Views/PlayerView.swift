@@ -25,6 +25,7 @@ struct PlayerView: View {
     private var playbackToken: PlaybackToken {
         PlaybackToken(
             position: deck.position,
+            assetCount: assets.count,
             isPlaying: isPlaying,
             interval: interval
         )
@@ -52,8 +53,16 @@ struct PlayerView: View {
             }
             .task {
                 guard assets.isEmpty else { return }
-                assets = photoLibrary.assets(in: album)
-                deck.reset(count: assets.count)
+                let loadedAssets = await photoLibrary.assets(in: album)
+                guard !Task.isCancelled else { return }
+
+                let shuffledOrder = await Task.detached(priority: .userInitiated) {
+                    Array(loadedAssets.indices).shuffled()
+                }.value
+                guard !Task.isCancelled else { return }
+
+                assets = loadedAssets
+                deck.reset(order: shuffledOrder)
             }
             .task(id: currentAsset?.localIdentifier) {
                 await loadCurrentImage(in: proxy.size)
@@ -101,7 +110,7 @@ struct PlayerView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
             .transition(.opacity)
-            .animation(.easeInOut(duration: 0.35), value: displayedImage)
+            .animation(.easeInOut(duration: 0.35), value: currentAsset?.localIdentifier)
         }
     }
 
@@ -299,6 +308,7 @@ struct PlayerView: View {
 
 private struct PlaybackToken: Hashable {
     let position: Int
+    let assetCount: Int
     let isPlaying: Bool
     let interval: Double
 }

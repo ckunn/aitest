@@ -12,6 +12,11 @@ struct ShuffleDeck {
         position = 0
     }
 
+    mutating func reset(order: [Int]) {
+        self.order = order
+        position = 0
+    }
+
     mutating func moveNext() {
         guard order.count > 1 else { return }
 
@@ -28,7 +33,7 @@ struct ShuffleDeck {
     }
 
     mutating func movePrevious() {
-        guard order.count > 1 else { return }
-        position = position == 0 ? order.count - 1 : position - 1
+        guard order.count > 1, position > 0 else { return }
+        position -= 1
     }
 }
